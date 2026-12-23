@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # VET GUIDE APK emulator smoke test: install, launch, screenshots, UI dump, logcat, crash check.
-set -u
+set -uo pipefail
 PKG="com.vetguide.copy"
 OUT="test-results"
 mkdir -p "$OUT"
