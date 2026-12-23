@@ -26,6 +26,27 @@ else
 fi
 
 log ""
+log "## ART verify gate (all classes, before launch)"
+# Launcher smoke feature classes load nahi karta, is liye VerifyError wahan
+# nahi pakra jata. Gate ART se saari classes verify karwata hai; FAIL ho to
+# workflow yahin rukta hai aur APK ship nahi hota. Pipe nahi lagaya taake
+# gate ka exit code tee ke peeche na chhupe.
+bash .github/scripts/art-verify-gate.sh "$PKG" "$OUT" > "$OUT/art-verify-gate.log" 2>&1
+GATE_RC=$?
+cat "$OUT/art-verify-gate.log"
+if [ "$GATE_RC" -eq 0 ]; then
+  log "- ART verify gate: PASS (compile -m verify, zero verification failures)"
+else
+  log "- ART verify gate: FAIL (see art-verify-gate.log and verify-failures.txt)"
+  log ""
+  log "### Verification failures"
+  cat "$OUT/verify-failures.txt" >> "$REPORT" 2>/dev/null || true
+  adb logcat -d > "$OUT/logcat.txt" || true
+  cat "$REPORT"
+  exit 1
+fi
+
+log ""
 log "## Launch"
 ACTIVITY="$(adb shell cmd package resolve-activity --brief -a android.intent.action.MAIN -c android.intent.category.LAUNCHER "$PKG" | tail -1 | tr -d '\r')"
 log "- Launcher activity: $ACTIVITY"
